@@ -1,13 +1,12 @@
 import pandas as pd
 from clarans_ import CLARANS
+from sklearn.datasets import make_blobs
 
 
-file_path = "path/to/the/data/file"
-data: pd.DataFrame = pd.read_csv(filepath_or_buffer=file_path)
+X, y_true = make_blobs(n_samples=500, centers=4, cluster_std=5.0, random_state=15)
 
-model = CLARANS()
-cluster_ids = model.fit_predict(X=data)
+clarans = CLARANS(n_clusters=4, num_local=2, max_neighbor=125, verbose=True)
+labels = clarans.fit_predict(X)
 
-
-
-
+print(f"Ostateczny koszt: {clarans.score(X)}")
+print(f"Znalezione medoidy (indeksy): {clarans.medoids}")
