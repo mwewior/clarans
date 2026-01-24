@@ -33,6 +33,8 @@ dependencies = [
     "pandas",
     "scipy",
     "matplotlib",
+    "seaborn",
+    "PyQt6",
     "scikit-learn",
     "umap-learn",
     "ucimlrepo"
