@@ -1,0 +1,57 @@
+[build-system]
+requires = ["flit_core >=3.2,<4"]
+build-backend = "flit_core.buildapi"
+
+[project]
+name = "clarans"
+version = "0.0.1"
+description = "Implementation and experiments of CLARANS clustering algorithm"
+authors = [
+  { name = "Mikołaj Wewiór" },
+]
+license = { file = "LICENSE" }
+readme = "README.md"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License"
+]
+dependencies = [
+    # ## Project and configuration libs
+    "black",
+    "flake8",
+    "isort",
+    "loguru",
+    "mkdocs",
+    "pip",
+    "pytest",
+    "python-dotenv",
+    "tqdm",
+    "typer",
+    "fire",
+    # ## Implementation libs
+    "numpy",
+    "pandas",
+    "scipy",
+    "matplotlib",
+    "scikit-learn",
+    # "umap-learn",
+    "ucimlrepo"
+]
+requires-python = "~=3.10.0"
+
+[tool.black]
+line-length = 99
+include = '\.pyi?$'
+exclude = '''
+/(
+    \.git
+  | \.venv
+)/
+'''
+
+[tool.isort]
+profile = "black"
+known_first_party = ["clarans"]
+force_sort_within_sections = true
+
+
