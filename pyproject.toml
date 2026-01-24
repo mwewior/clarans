@@ -34,7 +34,7 @@ dependencies = [
     "scipy",
     "matplotlib",
     "scikit-learn",
-    # "umap-learn",
+    "umap-learn",
     "ucimlrepo"
 ]
 requires-python = "~=3.10.0"
