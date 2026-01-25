@@ -1,17 +1,11 @@
 import numpy as np
-from sklearn.base import (
-    BaseEstimator,
-    ClassNamePrefixFeaturesOutMixin,
-    ClusterMixin
-)
+from sklearn.base import BaseEstimator, ClassNamePrefixFeaturesOutMixin, ClusterMixin
 from sklearn.utils.validation import check_array, check_is_fitted
 from sklearn.metrics import pairwise_distances_argmin_min
 from typing import Literal, Self
 
 
-class CLARANS(
-    BaseEstimator, ClassNamePrefixFeaturesOutMixin, ClusterMixin
-):
+class CLARANS(BaseEstimator, ClassNamePrefixFeaturesOutMixin, ClusterMixin):
     """
     CLARANS (Clustering Large Applications based on RANdomized Search)
 
@@ -57,7 +51,16 @@ class CLARANS(
 
     """
 
-    def __init__(self, n_clusters:int, num_local: int = 2, max_neighbor: int = 250, distance_metric: Literal['euclidean', 'manhattan']='euclidean', taboo: bool = True, verbose: bool = False, random_state: int = 40134) -> None:
+    def __init__(
+        self,
+        n_clusters: int,
+        num_local: int = 2,
+        max_neighbor: int = 250,
+        distance_metric: Literal["euclidean", "manhattan"] = "euclidean",
+        taboo: bool = True,
+        verbose: bool = False,
+        random_state: int = 40134,
+    ) -> None:
         self.n_clusters = n_clusters
         self.num_local = num_local
         self.max_neighbor = max_neighbor
@@ -78,7 +81,9 @@ class CLARANS(
         if self.verbose:
             print("CLARANS Clustering in progress...")
             _point = "  - "
-            print(f"Parameters:\n{_point}n_clusters={self.n_clusters},\n{_point}num_local={self.num_local},\n{_point}max_neighbor={self.max_neighbor}\n")
+            print(
+                f"Parameters:\n{_point}n_clusters={self.n_clusters},\n{_point}num_local={self.num_local},\n{_point}max_neighbor={self.max_neighbor}\n"
+            )
 
         self._fit(X)
         self._tag(X)
@@ -165,7 +170,9 @@ class CLARANS(
         if medoids is None:
             raise TypeError
         MedoidsCoordinates = X[medoids]
-        _, min_distances = pairwise_distances_argmin_min(X, MedoidsCoordinates, metric=self.distance_metric)
+        _, min_distances = pairwise_distances_argmin_min(
+            X, MedoidsCoordinates, metric=self.distance_metric
+        )
         return np.sum(min_distances)
 
     def _tag(self, X: np.ndarray) -> None:
@@ -173,4 +180,6 @@ class CLARANS(
             self.labels_ = np.full(self.N, -1)
             return
         MedoidsCoordinates = X[self.medoids]
-        self.labels_, _ = pairwise_distances_argmin_min(X, MedoidsCoordinates, metric=self.distance_metric)
+        self.labels_, _ = pairwise_distances_argmin_min(
+            X, MedoidsCoordinates, metric=self.distance_metric
+        )
