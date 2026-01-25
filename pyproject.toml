@@ -28,6 +28,8 @@ dependencies = [
     "tqdm",
     "typer",
     "fire",
+    "ipykernel",
+    "ipywidgets",
     # ## Implementation libs
     "numpy",
     "pandas",
@@ -37,7 +39,8 @@ dependencies = [
     "PyQt6",
     "scikit-learn",
     "umap-learn",
-    "ucimlrepo"
+    "ucimlrepo",
+    "pyclustering",
 ]
 requires-python = "~=3.12.0"
 
