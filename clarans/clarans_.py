@@ -96,7 +96,7 @@ class CLARANS(BaseEstimator, ClassNamePrefixFeaturesOutMixin, ClusterMixin):
     def score(self, X: np.ndarray) -> float:
         check_is_fitted(self)
         X = check_array(X)
-        return -1 * self._calculate_cost(X, self.medoids) if self.medoids is not None else np.inf
+        return -1 * self._calculate_cost(X, self.medoids_) if self.medoids_ is not None else np.inf
 
     def _fit(self, X) -> None:
         min_cost = np.inf
@@ -133,7 +133,7 @@ class CLARANS(BaseEstimator, ClassNamePrefixFeaturesOutMixin, ClusterMixin):
 
             I += 1
 
-        self.medoids = best_medoids
+        self.medoids_ = best_medoids
 
     def _get_medoids(self) -> np.ndarray:
         medoids = self.rng.choice(self.N, self.n_clusters, replace=False)
@@ -176,10 +176,10 @@ class CLARANS(BaseEstimator, ClassNamePrefixFeaturesOutMixin, ClusterMixin):
         return np.sum(min_distances)
 
     def _tag(self, X: np.ndarray) -> None:
-        if self.medoids is None:
+        if self.medoids_ is None:
             self.labels_ = np.full(self.N, -1)
             return
-        MedoidsCoordinates = X[self.medoids]
+        MedoidsCoordinates = X[self.medoids_]
         self.labels_, _ = pairwise_distances_argmin_min(
             X, MedoidsCoordinates, metric=self.distance_metric
         )
