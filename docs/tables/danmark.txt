@@ -1,0 +1,9 @@
+\begin{tabular}{rrr}
+\toprule
+own & aeon & KMeans \\
+\midrule
+200.32 & 0.01 & 2.78 \\
+37931.20 & 1477457239.90 & 45941.49 \\
+313603.10 & inf & 303412.89 \\
+\bottomrule
+\end{tabular}
