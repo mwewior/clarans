@@ -20,24 +20,6 @@ def compare_implementations(
         kmeans_model: KMeans | None = None,
         reduced: bool = False
     ) -> pd.DataFrame:
-    """
-    Modele do porównania:
-        1. mój CLARANS
-        2. CLARANS z AEON
-        3. KMEANS z sklearn
-
-    Do porównania:
-        - czasy wykonania
-        - zużycie pamięci
-        - metryki
-
-    Na wyjściu tabela/dataframe:
-      kolumny:
-        CLARANS, clarans, KMeans
-      indeksy:
-        czas, pamiec, metryki...
-
-    """
     results = {}
 
     # 1. Own CLARANS implementation
