@@ -1,9 +1,9 @@
-\begin{tabular}{rrr}
+\begin{tabular}{lrrr}
 \toprule
-own & aeon & KMeans \\
+ & own & aeon & KMeans \\
 \midrule
-200.32 & 0.01 & 2.78 \\
-37931.20 & 1477457239.90 & 45941.49 \\
-313603.10 & inf & 303412.89 \\
+Time_s & 191.66 & 0.01 & 2.80 \\
+PeakMemory_kB & 37925.37 & 1477457239.90 & 45945.42 \\
+TotalCost & 313603.10 & inf & 303667.23 \\
 \bottomrule
 \end{tabular}
