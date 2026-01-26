@@ -1,11 +1,30 @@
 import numpy as np
+from abc import ABC, abstractmethod
 from sklearn.base import BaseEstimator, ClassNamePrefixFeaturesOutMixin, ClusterMixin
 from sklearn.utils.validation import check_array, check_is_fitted
 from sklearn.metrics import pairwise_distances_argmin_min
 from typing import Literal, Self
 
 
-class CLARANS(BaseEstimator, ClassNamePrefixFeaturesOutMixin, ClusterMixin):
+class base_clarans(BaseEstimator, ClassNamePrefixFeaturesOutMixin, ClusterMixin, ABC):
+    @abstractmethod
+    def __init__(self):
+        super().__init__()
+
+    @abstractmethod
+    def fit(self, X, y=None, **kwargs):
+        return self
+
+    @abstractmethod
+    def fit_predict(self, X, y=None) -> np.ndarray:
+        pass
+
+    @abstractmethod
+    def score(self, X: np.ndarray) -> float:
+        pass
+
+
+class CLARANS(base_clarans):
     """
     CLARANS (Clustering Large Applications based on RANdomized Search)
 
@@ -40,7 +59,7 @@ class CLARANS(BaseEstimator, ClassNamePrefixFeaturesOutMixin, ClusterMixin):
 
     Attributes
     ----------
-    medoids : ndarray of shape (n_clusters,)
+    medoids_ : ndarray of shape (n_clusters,)
         Indices of the medoids in the training set X.
 
     labels : ndarray of shape (n_samples,)
