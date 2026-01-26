@@ -17,7 +17,8 @@ def compare_implementations(
         y,
         clarans_own: CLARANS,
         clarans_aeon: TimeSeriesCLARANS | None =None,
-        kmeans_model: KMeans | None =None
+        kmeans_model: KMeans | None = None,
+        reduced: bool = False
     ) -> pd.DataFrame:
     """
     Modele do porównania:
@@ -52,24 +53,32 @@ def compare_implementations(
     except Exception as e:
         print(f"Own CLARANS error:\n{e}")
         labels1, medoids1 = None, None
-        raise ValueError
+        # raise ValueError
 
     end_time = time.perf_counter()
     _, peak_mem1 = tracemalloc.get_traced_memory()
     tracemalloc.stop()
 
-    results['own'] = {
-        'Time_s': end_time - start_time,
-        'PeakMemory_kB': peak_mem1 / 1024,
-        'TotalCost': calculate_total_cost(X, medoids_indices=medoids1),
-        'Inertia': calculate_inertia(X, medoids_indices=medoids1),
-        'Silhouette': silhouette_score(X, labels1) if labels1 is not None else np.nan,
-        'Homogeneity': homogeneity_score(y, labels1) if labels1 is not None else np.nan,
-        'Completeness': completeness_score(y, labels1) if labels1 is not None else np.nan,
-        'VMeasure': v_measure_score(y, labels1) if labels1 is not None else np.nan,
-        'ARI': adjusted_rand_score(y, labels1) if labels1 is not None else np.nan,
-        'Purity': calculate_purity(y, labels1) if labels1 is not None else np.nan
-    }
+    if not reduced:
+        results['own'] = {
+            'Time_s': end_time - start_time,
+            'PeakMemory_kB': peak_mem1 / 1024,
+            'TotalCost': calculate_total_cost(X, medoids_indices=medoids1) if medoids1 is not None else np.nan,
+            'Inertia': calculate_inertia(X, medoids_indices=medoids1) if medoids1 is not None else np.nan,
+            'Silhouette': silhouette_score(X, labels1) if labels1 is not None else np.nan,
+            'Homogeneity': homogeneity_score(y, labels1) if labels1 is not None else np.nan,
+            'Completeness': completeness_score(y, labels1) if labels1 is not None else np.nan,
+            'VMeasure': v_measure_score(y, labels1) if labels1 is not None else np.nan,
+            'ARI': adjusted_rand_score(y, labels1) if labels1 is not None else np.nan,
+            'Purity': calculate_purity(y, labels1) if labels1 is not None else np.nan
+        }
+    else:
+        results['own'] = {
+            'Time_s': end_time - start_time,
+            'PeakMemory_kB': peak_mem1 / 1024,
+            'TotalCost': calculate_total_cost(X, medoids_indices=medoids1)
+        }
+
 
     # 2. AEON CLARANS implementation
     if clarans_aeon is not None:
@@ -85,30 +94,38 @@ def compare_implementations(
         except Exception as e:
             print(f"AEON CLARANS error:\n{e}")
             labels2, medoids2 = None, None
-            raise ValueError
+            # raise ValueError
 
         end_time = time.perf_counter()
         _, peak_mem2 = tracemalloc.get_traced_memory()
         tracemalloc.stop()
 
-        if medoids2.ndim > 2:
+        if medoids2 is not None and medoids2.ndim > 2:
             medoids2_coords = medoids2.reshape(medoids2.shape[0], -1)
         else:
             medoids2_coords = medoids2
 
 
-        results['aeon'] = {
-            'Time_s': end_time - start_time,
-            'PeakMemory_kB': peak_mem2 / 1024,
-            'TotalCost': calculate_total_cost(X, centroids_coords=medoids2_coords),
-            'Inertia': calculate_inertia(X, centroids_coords=medoids2_coords),
-            'Silhouette': silhouette_score(X, labels2) if labels2 is not None else np.nan,
-            'Homogeneity': homogeneity_score(y, labels2) if labels2 is not None else np.nan,
-            'Completeness': completeness_score(y, labels2) if labels2 is not None else np.nan,
-            'VMeasure': v_measure_score(y, labels2) if labels2 is not None else np.nan,
-            'ARI': adjusted_rand_score(y, labels2) if labels2 is not None else np.nan,
-            'Purity': calculate_purity(y, labels2) if labels2 is not None else np.nan
-        }
+        if not reduced:
+            results['aeon'] = {
+                'Time_s': end_time - start_time,
+                'PeakMemory_kB': peak_mem2 / 1024,
+                'TotalCost': calculate_total_cost(X, centroids_coords=medoids2_coords) if medoids2 is not None else np.nan,
+                'Inertia': calculate_inertia(X, centroids_coords=medoids2_coords) if medoids2 is not None else np.nan,
+                'Silhouette': silhouette_score(X, labels2) if labels2 is not None else np.nan,
+                'Homogeneity': homogeneity_score(y, labels2) if labels2 is not None else np.nan,
+                'Completeness': completeness_score(y, labels2) if labels2 is not None else np.nan,
+                'VMeasure': v_measure_score(y, labels2) if labels2 is not None else np.nan,
+                'ARI': adjusted_rand_score(y, labels2) if labels2 is not None else np.nan,
+                'Purity': calculate_purity(y, labels2) if labels2 is not None else np.nan
+            }
+        else:
+            results['aeon'] = {
+                'Time_s': end_time - start_time,
+                'PeakMemory_kB': peak_mem2 / 1024,
+                'TotalCost': calculate_total_cost(X, centroids_coords=medoids2_coords)
+            }
+
 
 
     # 3.SciKitLearn KMeans implementation for comparision with CLARANS
@@ -124,24 +141,31 @@ def compare_implementations(
         except Exception as e:
             print(f"Sklearn KMeans error:\n{e}")
             labels3, centroids3 = None, None
-            raise ValueError
+            # raise ValueError
 
         end_time = time.perf_counter()
         _, peak_mem3 = tracemalloc.get_traced_memory()
         tracemalloc.stop()
 
-        results['KMeans'] = {
-            'Time_s': end_time - start_time,
-            'PeakMemory_kB': peak_mem3 / 1024,
-            'TotalCost': calculate_total_cost(X, centroids_coords=centroids3),
-            'Inertia': calculate_inertia(X, centroids_coords=centroids3),
-            'Silhouette': silhouette_score(X, labels3) if labels3 is not None else np.nan,
-            'Homogeneity': homogeneity_score(y, labels3) if labels3 is not None else np.nan,
-            'Completeness': completeness_score(y, labels3) if labels3 is not None else np.nan,
-            'VMeasure': v_measure_score(y, labels3) if labels3 is not None else np.nan,
-            'ARI': adjusted_rand_score(y, labels3) if labels3 is not None else np.nan,
-            'Purity': calculate_purity(y, labels3) if labels3 is not None else np.nan
-        }
+        if not reduced:
+            results['KMeans'] = {
+                'Time_s': end_time - start_time,
+                'PeakMemory_kB': peak_mem3 / 1024,
+                'TotalCost': calculate_total_cost(X, centroids_coords=centroids3) if centroids3 is not None else np.nan,
+                'Inertia': calculate_inertia(X, centroids_coords=centroids3) if centroids3 is not None else np.nan,
+                'Silhouette': silhouette_score(X, labels3) if labels3 is not None else np.nan,
+                'Homogeneity': homogeneity_score(y, labels3) if labels3 is not None else np.nan,
+                'Completeness': completeness_score(y, labels3) if labels3 is not None else np.nan,
+                'VMeasure': v_measure_score(y, labels3) if labels3 is not None else np.nan,
+                'ARI': adjusted_rand_score(y, labels3) if labels3 is not None else np.nan,
+                'Purity': calculate_purity(y, labels3) if labels3 is not None else np.nan
+            }
+        else:
+            results['KMeans'] = {
+                'Time_s': end_time - start_time,
+                'PeakMemory_kB': peak_mem3 / 1024,
+                'TotalCost': calculate_total_cost(X, centroids_coords=centroids3)
+            }
 
     return pd.DataFrame(results)
 

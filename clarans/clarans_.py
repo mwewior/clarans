@@ -106,6 +106,9 @@ class CLARANS(base_clarans):
 
         self._fit(X)
         self._tag(X)
+
+        if self.verbose:
+            print("Fitted.")
         return self
 
     def fit_predict(self, X, y=None) -> np.ndarray:
@@ -121,8 +124,12 @@ class CLARANS(base_clarans):
         min_cost = np.inf
         best_medoids = None
 
+        if self.verbose:
+            print(f"Processing fitting...")
+
         I = 1
         while I <= self.num_local:
+
             if self.taboo:
                 self._visited_nodes = set()
 
@@ -152,6 +159,8 @@ class CLARANS(base_clarans):
 
             I += 1
 
+        if self.verbose:
+            print(f"| Final cost: {min_cost} |")
         self.medoids_ = best_medoids
 
     def _get_medoids(self) -> np.ndarray:
@@ -198,6 +207,9 @@ class CLARANS(base_clarans):
         if self.medoids_ is None:
             self.labels_ = np.full(self.N, -1)
             return
+
+        if self.verbose:
+            print(f"Assigning labels...")
         MedoidsCoordinates = X[self.medoids_]
         self.labels_, _ = pairwise_distances_argmin_min(
             X, MedoidsCoordinates, metric=self.distance_metric
