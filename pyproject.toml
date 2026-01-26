@@ -37,6 +37,8 @@ dependencies = [
     "matplotlib",
     "seaborn",
     "PyQt6",
+    "plotly",
+    "nbformat",
     "scikit-learn",
     "umap-learn",
     "ucimlrepo",
